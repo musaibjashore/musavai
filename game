@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pluzz Snake</title>
+<style>
+  body { background: #111; color: #0f0; text-align: center; font-family: monospace; margin: 0; padding: 5px; }
+  canvas { background: #000; border: 2px solid #0f0; display: block; margin: 5px auto; }
+  p { margin: 4px; font-size: 13px; }
+</style>
+</head>
+<body>
+  <p>Score: <span id="sc">0</span></p>
+  <canvas id="c" width="200" height="220"></canvas>
+  <p>2:Up 8:Down 4:Left 6:Right</p>
+
+<script>
+const c = document.getElementById("c"), ctx = c.getContext("2d");
+const box = 10;
+let snake = [{x: 100, y: 110}], food = {x: 50, y: 50}, d = "RIGHT", score = 0;
+
+document.addEventListener("keydown", function(e) {
+  let k = e.key || e.keyCode;
+  if ((k == "4" || k == "ArrowLeft" || k == 37 || k == 52) && d != "RIGHT") d = "LEFT";
+  else if ((k == "2" || k == "ArrowUp" || k == 38 || k == 50) && d != "DOWN") d = "UP";
+  else if ((k == "6" || k == "ArrowRight" || k == 39 || k == 54) && d != "LEFT") d = "RIGHT";
+  else if ((k == "8" || k == "ArrowDown" || k == 40 || k == 56) && d != "UP") d = "DOWN";
+});
+
+function draw() {
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  for (let i = 0; i < snake.length; i++) {
+    ctx.fillStyle = i == 0 ? "#0f0" : "#090";
+    ctx.fillRect(snake[i].x, snake[i].y, box, box);
+  }
+
+  ctx.fillStyle = "#f00";
+  ctx.fillRect(food.x, food.y, box, box);
+
+  let sx = snake[0].x, sy = snake[0].y;
+  if (d == "LEFT") sx -= box;
+  if (d == "UP") sy -= box;
+  if (d == "RIGHT") sx += box;
+  if (d == "DOWN") sy += box;
+
+  if (sx == food.x && sy == food.y) {
+    score++;
+    document.getElementById("sc").innerText = score;
+    food = {
+      x: Math.floor(Math.random() * 20) * box,
+      y: Math.floor(Math.random() * 22) * box
+    };
+  } else {
+    snake.pop();
+  }
+
+  let head = {x: sx, y: sy};
+  if (sx < 0 || sy < 0 || sx >= c.width || sy >= c.height || snake.some(s => s.x == head.x && s.y == head.y)) {
+    alert("Game Over! Score: " + score);
+    snake = [{x: 100, y: 110}]; d = "RIGHT"; score = 0;
+    document.getElementById("sc").innerText = score;
+    return;
+  }
+  snake.unshift(head);
+}
+setInterval(draw, 180);
+</script>
+</body>
+</html>
